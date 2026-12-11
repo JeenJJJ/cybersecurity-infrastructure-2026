@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1110" viewBox="0 0 1100 1110" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title>Architecture — cybersecurity-infrastructure-2026</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -7,11 +7,17 @@
     <marker id="arrow-snmp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
     </marker>
+    <marker id="arrow-ids" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-vol" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ca8a04"/>
+    </marker>
   </defs>
 
-  <rect width="1100" height="720" fill="#ffffff"/>
+  <rect width="1100" height="1110" fill="#ffffff"/>
 
-  <!-- ============ Acteurs ============ -->
+  <!-- ============ Acteurs (haut) ============ -->
   <g font-size="13" text-anchor="middle" fill="#111827">
     <rect x="70"  y="25" width="160" height="52" rx="26" fill="#f3f4f6" stroke="#9ca3af"/>
     <text x="150" y="47" font-weight="600">Visiteur</text>
@@ -21,41 +27,30 @@
     <text x="510" y="47" font-weight="600">Webmaster</text>
     <text x="510" y="65" font-size="11" fill="#4b5563">client SFTP · mot de passe</text>
 
-    <rect x="680" y="25" width="160" height="52" rx="26" fill="#f3f4f6" stroke="#9ca3af"/>
-    <text x="760" y="47" font-weight="600">Administrateur</text>
-    <text x="760" y="65" font-size="11" fill="#4b5563">SSH · clé privée id_rsa</text>
-
-    <rect x="890" y="25" width="160" height="52" rx="26" fill="#f3f4f6" stroke="#9ca3af"/>
-    <text x="970" y="47" font-weight="600">Supervision</text>
-    <text x="970" y="65" font-size="11" fill="#4b5563">client SNMPv3 / Grafana</text>
+    <rect x="670" y="25" width="160" height="52" rx="26" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="750" y="47" font-weight="600">Administrateur</text>
+    <text x="750" y="65" font-size="11" fill="#4b5563">SSH · clé privée id_rsa</text>
   </g>
 
-  <!-- ============ Réseau Docker ============ -->
-  <rect x="30" y="150" width="1040" height="450" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-dasharray="8 5" stroke-width="1.5"/>
-  <text x="50" y="585" font-size="13" font-weight="600" fill="#374151">Réseau Docker « services_net » (bridge) — projet compose « cyberinfra »</text>
+  <!-- ============ Réseau services_net ============ -->
+  <rect x="30" y="150" width="840" height="460" rx="14" fill="#f9fafb" stroke="#6b7280" stroke-dasharray="8 5" stroke-width="1.5"/>
+  <text x="855" y="596" font-size="13" font-weight="600" text-anchor="end" fill="#374151">Réseau « services_net » 172.30.10.0/24 — pont br-cyberinfra</text>
 
-  <!-- ============ Flux utilisateurs (ports publiés) ============ -->
+  <!-- Flux utilisateurs -->
   <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
     <line x1="150" y1="77" x2="150" y2="218"/>
     <line x1="510" y1="77" x2="510" y2="218"/>
-    <line x1="760" y1="77" x2="760" y2="218"/>
-    <polyline points="970,77 970,530 602,530"/>
+    <line x1="750" y1="77" x2="750" y2="218"/>
   </g>
   <g font-size="11" text-anchor="middle" fill="#111827">
     <rect x="90"  y="139" width="120" height="22" rx="11" fill="#fff" stroke="#374151"/>
     <text x="150" y="154">8080/tcp → 80</text>
     <rect x="450" y="139" width="120" height="22" rx="11" fill="#fff" stroke="#374151"/>
     <text x="510" y="154">2022/tcp → 2022</text>
-    <rect x="700" y="139" width="120" height="22" rx="11" fill="#fff" stroke="#374151"/>
-    <text x="760" y="154">2222/tcp → 22</text>
-    <rect x="905" y="139" width="130" height="22" rx="11" fill="#fff" stroke="#374151"/>
-    <text x="970" y="154">10161/udp → 161</text>
+    <rect x="690" y="139" width="120" height="22" rx="11" fill="#fff" stroke="#374151"/>
+    <text x="750" y="154">2222/tcp → 22</text>
   </g>
-  <text x="980" y="330" font-size="11" fill="#7c3aed">SNMPv3</text>
-  <text x="980" y="345" font-size="11" fill="#7c3aed">authPriv</text>
-  <text x="980" y="360" font-size="11" fill="#7c3aed">(SHA + AES)</text>
 
-  <!-- ============ Services ============ -->
   <!-- apache -->
   <rect x="60" y="220" width="180" height="140" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
   <g text-anchor="middle" fill="#1e3a8a">
@@ -64,7 +59,7 @@
     <text x="150" y="290" font-size="11">Serveur Web</text>
     <text x="150" y="306" font-size="11">en-têtes de sécurité</text>
     <text x="150" y="322" font-size="11">reverse proxy /sftpgo</text>
-    <text x="150" y="346" font-size="10" fill="#6b7280">services/apache</text>
+    <text x="150" y="346" font-size="10" fill="#6b7280">services/apache · .10</text>
   </g>
 
   <!-- sftp -->
@@ -75,18 +70,18 @@
     <text x="510" y="290" font-size="11">SFTP :2022 · Web :8080</text>
     <text x="510" y="306" font-size="11">utilisateur webmaster</text>
     <text x="510" y="322" font-size="11">volume sftpgo_data</text>
-    <text x="510" y="346" font-size="10" fill="#6b7280">services/sftp</text>
+    <text x="510" y="346" font-size="10" fill="#6b7280">services/sftp · .11</text>
   </g>
 
   <!-- ssh -->
-  <rect x="670" y="220" width="180" height="140" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <rect x="660" y="220" width="180" height="140" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
   <g text-anchor="middle" fill="#7c2d12">
-    <text x="760" y="248" font-size="16" font-weight="700">ssh</text>
-    <text x="760" y="270" font-size="11">OpenSSH (Alpine)</text>
-    <text x="760" y="290" font-size="11">clé publique uniquement</text>
-    <text x="760" y="306" font-size="11">root et mots de passe refusés</text>
-    <text x="760" y="322" font-size="11">utilisateur admin</text>
-    <text x="760" y="346" font-size="10" fill="#6b7280">services/ssh</text>
+    <text x="750" y="248" font-size="16" font-weight="700">ssh</text>
+    <text x="750" y="270" font-size="11">OpenSSH (Alpine)</text>
+    <text x="750" y="290" font-size="11">clé publique uniquement</text>
+    <text x="750" y="306" font-size="11">root et mots de passe refusés</text>
+    <text x="750" y="322" font-size="11">utilisateur admin</text>
+    <text x="750" y="346" font-size="10" fill="#6b7280">services/ssh · .12</text>
   </g>
 
   <!-- snmp -->
@@ -95,48 +90,136 @@
     <text x="510" y="476" font-size="16" font-weight="700">snmp</text>
     <text x="510" y="496" font-size="11">net-snmp 5.9 · SNMPv3</text>
     <text x="510" y="512" font-size="11">extend apache / ssh / sftp</text>
-    <text x="510" y="528" font-size="11">volume snmp_logs</text>
-    <text x="510" y="548" font-size="10" fill="#6b7280">services/snmp</text>
+    <text x="510" y="528" font-size="11">port hôte 10161/udp</text>
+    <text x="510" y="548" font-size="10" fill="#6b7280">services/snmp · .13</text>
   </g>
 
-  <!-- ============ Reverse proxy apache → sftp ============ -->
+  <!-- Reverse proxy apache → sftp -->
   <line x1="240" y1="250" x2="418" y2="250" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
   <text x="330" y="242" font-size="11" text-anchor="middle" fill="#374151">reverse proxy</text>
   <text x="330" y="266" font-size="11" text-anchor="middle" fill="#374151">/sftpgo → sftp:8080</text>
 
-  <!-- ============ Volume partagé web_data ============ -->
-  <g>
-    <path d="M285,298 v44 a45,9 0 0 0 90,0 v-44" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
-    <ellipse cx="330" cy="298" rx="45" ry="9" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
-    <text x="330" y="327" font-size="12" font-weight="600" text-anchor="middle" fill="#713f12">web_data</text>
-    <text x="330" y="341" font-size="10" text-anchor="middle" fill="#713f12">volume</text>
-  </g>
-  <line x1="420" y1="322" x2="377" y2="322" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- Volume web_data -->
+  <path d="M285,298 v44 a45,9 0 0 0 90,0 v-44" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <ellipse cx="330" cy="298" rx="45" ry="9" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="330" y="327" font-size="12" font-weight="600" text-anchor="middle" fill="#713f12">web_data</text>
+  <text x="330" y="341" font-size="10" text-anchor="middle" fill="#713f12">volume</text>
+  <line x1="420" y1="322" x2="377" y2="322" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow-vol)"/>
   <text x="398" y="314" font-size="11" font-weight="600" text-anchor="middle" fill="#a16207">rw</text>
-  <line x1="285" y1="322" x2="242" y2="322" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="285" y1="322" x2="242" y2="322" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow-vol)"/>
   <text x="263" y="314" font-size="11" font-weight="600" text-anchor="middle" fill="#a16207">ro</text>
 
-  <!-- ============ Supervision SNMP ============ -->
+  <!-- Contrôles SNMP -->
   <g stroke="#7c3aed" stroke-width="1.8" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow-snmp)">
     <polyline points="420,505 150,505 150,362"/>
     <line x1="510" y1="450" x2="510" y2="362"/>
-    <polyline points="600,505 760,505 760,362"/>
+    <polyline points="600,505 750,505 750,362"/>
   </g>
   <g font-size="11" fill="#6d28d9">
     <text x="285" y="497" text-anchor="middle">HTTP GET /</text>
     <text x="518" y="410">bannière SSH :2022</text>
-    <text x="680" y="497" text-anchor="middle">bannière SSH :22</text>
+    <text x="675" y="497" text-anchor="middle">bannière SSH :22</text>
   </g>
+
+  <!-- ============ Suricata (réseau hôte) ============ -->
+  <rect x="920" y="300" width="160" height="150" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <g text-anchor="middle" fill="#7f1d1d">
+    <text x="1000" y="328" font-size="16" font-weight="700">suricata</text>
+    <text x="1000" y="350" font-size="11">Suricata 8.0 · IDS</text>
+    <text x="1000" y="366" font-size="11">network_mode: host</text>
+    <text x="1000" y="382" font-size="11">règles local.rules</text>
+    <text x="1000" y="398" font-size="11">ssh · web · sftp · snmp</text>
+    <text x="1000" y="436" font-size="10" fill="#6b7280">infrastructure/suricata</text>
+  </g>
+  <line x1="872" y1="375" x2="918" y2="375" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-ids)"/>
+  <text x="895" y="365" font-size="10" text-anchor="middle" fill="#b91c1c">capture</text>
+  <text x="895" y="392" font-size="10" text-anchor="middle" fill="#b91c1c">af-packet</text>
+
+  <!-- eve.json → alloy -->
+  <line x1="1000" y1="450" x2="1000" y2="698" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow-vol)"/>
+  <text x="1008" y="560" font-size="11" fill="#a16207">eve.json</text>
+  <text x="1008" y="575" font-size="10" fill="#a16207">volume</text>
+  <text x="1008" y="588" font-size="10" fill="#a16207">suricata_logs</text>
+
+  <!-- ============ Réseau monitoring_net ============ -->
+  <rect x="30" y="640" width="1050" height="260" rx="14" fill="#f8fafc" stroke="#6b7280" stroke-dasharray="8 5" stroke-width="1.5"/>
+  <text x="50" y="885" font-size="13" font-weight="600" fill="#374151">Réseau « monitoring_net »</text>
+
+  <!-- snmp-exporter -->
+  <rect x="50" y="700" width="150" height="90" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#4c1d95">
+    <text x="125" y="726" font-size="14" font-weight="700">snmp-exporter</text>
+    <text x="125" y="746" font-size="11">client SNMPv3</text>
+    <text x="125" y="762" font-size="11">aussi sur services_net</text>
+    <text x="125" y="778" font-size="10" fill="#6b7280">IP .20</text>
+  </g>
+  <!-- prometheus -->
+  <rect x="270" y="700" width="150" height="90" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#1e293b">
+    <text x="345" y="726" font-size="14" font-weight="700">prometheus</text>
+    <text x="345" y="746" font-size="11">métriques · 15 s</text>
+    <text x="345" y="762" font-size="11">rétention 15 j</text>
+  </g>
+  <!-- grafana -->
+  <rect x="480" y="700" width="170" height="90" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <g text-anchor="middle" fill="#164e63">
+    <text x="565" y="726" font-size="15" font-weight="700">grafana</text>
+    <text x="565" y="746" font-size="11">état des services (SNMP)</text>
+    <text x="565" y="762" font-size="11">alertes IDS (Suricata)</text>
+    <text x="565" y="778" font-size="10" fill="#6b7280">monitoring/grafana</text>
+  </g>
+  <!-- loki -->
+  <rect x="710" y="700" width="150" height="90" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#1e293b">
+    <text x="785" y="726" font-size="14" font-weight="700">loki</text>
+    <text x="785" y="746" font-size="11">journaux</text>
+    <text x="785" y="762" font-size="11">alert · ssh · http · snmp</text>
+  </g>
+  <!-- alloy -->
+  <rect x="920" y="700" width="150" height="90" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#1e293b">
+    <text x="995" y="726" font-size="14" font-weight="700">alloy</text>
+    <text x="995" y="746" font-size="11">lit eve.json</text>
+    <text x="995" y="762" font-size="11">filtre + envoi</text>
+  </g>
+
+  <!-- Flux de données supervision -->
+  <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+    <line x1="200" y1="745" x2="268" y2="745"/>
+    <line x1="420" y1="745" x2="478" y2="745"/>
+    <line x1="710" y1="745" x2="652" y2="745"/>
+    <line x1="920" y1="745" x2="862" y2="745"/>
+  </g>
+  <g font-size="10" text-anchor="middle" fill="#374151">
+    <text x="234" y="735">scrape</text>
+    <text x="449" y="735">PromQL</text>
+    <text x="681" y="735">LogQL</text>
+    <text x="891" y="735">push</text>
+  </g>
+
+  <!-- snmp-exporter → agent snmp -->
+  <polyline points="125,700 125,625 450,625 450,562" stroke="#7c3aed" stroke-width="1.8" fill="none" marker-end="url(#arrow-snmp)"/>
+  <text x="288" y="619" font-size="11" text-anchor="middle" fill="#6d28d9">SNMPv3 authPriv · udp/161</text>
+
+  <!-- ============ Analyste (bas) ============ -->
+  <line x1="565" y1="948" x2="565" y2="792" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="505" y="889" width="120" height="22" rx="11" fill="#fff" stroke="#374151"/>
+  <text x="565" y="904" font-size="11" text-anchor="middle" fill="#111827">3000/tcp → 3000</text>
+  <rect x="485" y="950" width="160" height="52" rx="26" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="565" y="972" font-size="13" font-weight="600" text-anchor="middle" fill="#111827">Analyste sécurité</text>
+  <text x="565" y="990" font-size="11" text-anchor="middle" fill="#4b5563">navigateur · Grafana</text>
 
   <!-- ============ Légende ============ -->
   <g font-size="12" fill="#374151">
-    <text x="40" y="640" font-weight="700">Légende</text>
-    <line x1="40" y1="664" x2="85" y2="664" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
-    <text x="95" y="668">flux réseau (port hôte → port conteneur)</text>
-    <line x1="380" y1="664" x2="425" y2="664" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-snmp)"/>
-    <text x="435" y="668">contrôle de supervision SNMP</text>
-    <line x1="650" y1="664" x2="695" y2="664" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow)"/>
-    <text x="705" y="668">accès au volume (rw / ro)</text>
-    <text x="40" y="698" fill="#6b7280">Lancement : scripts/start.sh → scripts/docker-compose.yml · secrets générés dans scripts/.env (non versionné)</text>
+    <text x="40" y="1040" font-weight="700">Légende</text>
+    <line x1="40" y1="1062" x2="80" y2="1062" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="88" y="1066">flux réseau / données</text>
+    <line x1="250" y1="1062" x2="290" y2="1062" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-snmp)"/>
+    <text x="298" y="1066">contrôle SNMP</text>
+    <line x1="420" y1="1062" x2="460" y2="1062" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-ids)"/>
+    <text x="468" y="1066">capture du trafic (IDS)</text>
+    <line x1="630" y1="1062" x2="670" y2="1062" stroke="#ca8a04" stroke-width="1.8" marker-end="url(#arrow-vol)"/>
+    <text x="678" y="1066">accès à un volume</text>
+    <text x="40" y="1092" fill="#6b7280">Lancement : scripts/start.sh → scripts/docker-compose.yml · secrets générés dans scripts/.env (non versionné)</text>
   </g>
 </svg>

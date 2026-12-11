@@ -1,0 +1,40 @@
+// Grafana Alloy : lit les événements Suricata (eve.json) et les envoie à Loki
+
+local.file_match "suricata" {
+  path_targets = [{"__path__" = "/var/log/suricata/eve.json", "job" = "suricata"}]
+}
+
+loki.source.file "suricata" {
+  targets    = local.file_match.suricata.targets
+  forward_to = [loki.process.suricata.receiver]
+}
+
+loki.process "suricata" {
+  stage.json {
+    expressions = { event_type = "event_type", timestamp = "timestamp" }
+  }
+
+  // event_type devient un label Loki (alert, ssh, http, snmp, anomaly)
+  stage.labels {
+    values = { event_type = "" }
+  }
+
+  // On ne garde que les événements utiles au tableau de bord
+  stage.match {
+    selector = "{event_type!~\"alert|ssh|http|snmp|anomaly\"}"
+    action   = "drop"
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "2006-01-02T15:04:05.999999-0700"
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

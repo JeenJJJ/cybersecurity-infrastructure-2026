@@ -1,0 +1,32 @@
+# =====================================================================
+#  Règles Suricata — cybersecurity-infrastructure-2026
+#  HOME_NET    = réseau des services (172.30.10.0/24)
+#  MONITOR_NET = sondes internes légitimes (conteneur snmp, snmp-exporter)
+#  SID locaux  : 1000000 – 1099999
+# =====================================================================
+
+# ---------------------------- SSH (port 22) ---------------------------
+alert ssh !$MONITOR_NET any -> $HOME_NET 22 (msg:"CYBERINFRA SSH - connexion au serveur SSH"; flow:established,to_server; ssh.proto; content:"2.0"; classtype:misc-activity; sid:1000001; rev:1;)
+alert tcp !$MONITOR_NET any -> $HOME_NET 22 (msg:"CYBERINFRA SSH - connexions repetees (brute force possible)"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; sid:1000002; rev:1;)
+alert ssh any any -> $HOME_NET [22,2022] (msg:"CYBERINFRA SSH - client automatise (outil d'attaque possible)"; flow:established,to_server; ssh.software; pcre:"/(libssh|paramiko|hydra|medusa|ncrack|nmap)/i"; classtype:attempted-recon; sid:1000003; rev:1;)
+
+# ---------------------------- SFTP (port 2022) ------------------------
+alert ssh !$MONITOR_NET any -> $HOME_NET 2022 (msg:"CYBERINFRA SFTP - connexion au serveur SFTP"; flow:established,to_server; ssh.proto; content:"2.0"; classtype:misc-activity; sid:1000010; rev:1;)
+alert tcp !$MONITOR_NET any -> $HOME_NET 2022 (msg:"CYBERINFRA SFTP - connexions repetees (brute force possible)"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; sid:1000011; rev:1;)
+
+# ---------------------------- WEB (port 80) ---------------------------
+alert http any any -> $HOME_NET 80 (msg:"CYBERINFRA WEB - acces a l'interface d'administration SFTPGo"; flow:established,to_server; http.uri; content:"/sftpgo/web/admin"; startswith; threshold:type limit, track by_src, count 1, seconds 60; classtype:misc-activity; sid:1000020; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"CYBERINFRA WEB - tentatives de connexion repetees sur l'admin SFTPGo"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/sftpgo/web/admin/login"; startswith; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; sid:1000021; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"CYBERINFRA WEB - traversee de repertoire"; flow:established,to_server; http.uri.raw; pcre:"/(\.\.\/|\.\.%2f|%2e%2e)/i"; classtype:web-application-attack; sid:1000022; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"CYBERINFRA WEB - scanner de vulnerabilites"; flow:established,to_server; http.user_agent; pcre:"/(nikto|sqlmap|nmap|masscan|dirbuster|gobuster|wpscan|nuclei|zgrab|ffuf)/i"; threshold:type limit, track by_src, count 1, seconds 60; classtype:attempted-recon; sid:1000023; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"CYBERINFRA WEB - tentative d'injection SQL"; flow:established,to_server; http.uri; pcre:"/(union.{1,20}select|'\s*or\s*'?\d+'?\s*=\s*'?\d+|information_schema|sleep\(\d+\))/i"; classtype:web-application-attack; sid:1000024; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"CYBERINFRA WEB - acces a un fichier sensible"; flow:established,to_server; http.uri; pcre:"/\/(\.env|\.git|\.htaccess|\.ssh|etc\/passwd|wp-admin|phpmyadmin)/i"; classtype:attempted-recon; sid:1000025; rev:1;)
+alert http $HOME_NET 80 -> any any (msg:"CYBERINFRA WEB - nombreuses erreurs 404 (enumeration)"; flow:established,to_client; http.stat_code; content:"404"; threshold:type both, track by_dst, count 20, seconds 60; classtype:attempted-recon; sid:1000026; rev:1;)
+
+# ---------------------------- SNMP (port 161/udp) ---------------------
+alert snmp any any -> $HOME_NET 161 (msg:"CYBERINFRA SNMP - requete v1/v2c (communaute) interdite"; snmp.version:<3; threshold:type limit, track by_src, count 1, seconds 60; classtype:policy-violation; sid:1000030; rev:1;)
+alert snmp !$MONITOR_NET any -> $HOME_NET 161 (msg:"CYBERINFRA SNMP - requete depuis une source non autorisee"; threshold:type limit, track by_src, count 1, seconds 60; classtype:policy-violation; sid:1000031; rev:1;)
+
+# ---------------------------- Reconnaissance --------------------------
+# SYN vers un port où aucun service n'écoute : un client légitime n'en envoie pas
+alert tcp !$MONITOR_NET any -> $HOME_NET ![22,80,2022,8080] (msg:"CYBERINFRA SCAN - balayage de ports TCP"; flags:S,12; threshold:type both, track by_src, count 10, seconds 10; classtype:attempted-recon; sid:1000040; rev:2;)

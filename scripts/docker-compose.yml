@@ -1,6 +1,10 @@
 name: cyberinfra
 
+# Adresses fixes : les règles Suricata s'appuient sur HOME_NET et MONITOR_NET
+#   apache .10 · sftp .11 · ssh .12 · snmp .13 · snmp-exporter .20
+
 services:
+  # =========================== Services ===========================
   sftp:
     build: ../services/sftp
     container_name: sftp
@@ -15,7 +19,9 @@ services:
       - sftpgo_data:/var/lib/sftpgo     # base SFTPGo + clés d'hôte
     ports:
       - "${SFTP_PORT:-2022}:2022"
-    networks: [services_net]
+    networks:
+      services_net:
+        ipv4_address: 172.30.10.11
 
   apache:
     build: ../services/apache
@@ -28,7 +34,9 @@ services:
       - web_data:/usr/local/apache2/htdocs:ro
     ports:
       - "${HTTP_PORT:-8080}:80"
-    networks: [services_net]
+    networks:
+      services_net:
+        ipv4_address: 172.30.10.10
 
   ssh:
     build:
@@ -39,7 +47,9 @@ services:
     restart: unless-stopped
     ports:
       - "${SSH_PORT:-2222}:22"
-    networks: [services_net]
+    networks:
+      services_net:
+        ipv4_address: 172.30.10.12
 
   snmp:
     build: ../services/snmp
@@ -55,13 +65,110 @@ services:
       - snmp_logs:/var/log/snmp
     ports:
       - "${SNMP_PORT:-10161}:161/udp"
-    networks: [services_net]
+    networks:
+      services_net:
+        ipv4_address: 172.30.10.13
+
+  # ====================== Détection d'intrusion ======================
+  suricata:
+    build: ../infrastructure/suricata
+    container_name: suricata
+    restart: unless-stopped
+    network_mode: host              # capture sur le pont br-cyberinfra
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    depends_on: [apache, sftp, ssh, snmp]
+    volumes:
+      - suricata_logs:/var/log/suricata
+
+  # =========================== Supervision ===========================
+  snmp-exporter:
+    image: prom/snmp-exporter:v0.31.0
+    container_name: snmp-exporter
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/snmp_exporter/snmp.yml
+      - --config.expand-environment-variables
+    environment:
+      SNMP_USER: ${SNMP_USER:-monitor}
+      SNMP_AUTH_PASS: ${SNMP_AUTH_PASS:?}
+      SNMP_PRIV_PASS: ${SNMP_PRIV_PASS:?}
+    volumes:
+      - ../monitoring/snmp-exporter/snmp.yml:/etc/snmp_exporter/snmp.yml:ro
+    depends_on: [snmp]
+    networks:
+      services_net:
+        ipv4_address: 172.30.10.20
+      monitoring_net:
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on: [snmp-exporter]
+    networks: [monitoring_net]
+
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - loki_data:/loki
+    networks: [monitoring_net]
+
+  alloy:
+    image: grafana/alloy:v1.12.0
+    container_name: alloy
+    restart: unless-stopped
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ../monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - suricata_logs:/var/log/suricata:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on: [loki, suricata]
+    networks: [monitoring_net]
+
+  grafana:
+    build: ../monitoring/grafana
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on: [prometheus, loki]
+    networks: [monitoring_net]
 
 networks:
   services_net:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-cyberinfra   # interface écoutée par Suricata
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  monitoring_net:
     driver: bridge
 
 volumes:
   web_data:
   sftpgo_data:
   snmp_logs:
+  suricata_logs:
+  prometheus_data:
+  loki_data:
+  alloy_data:
+  grafana_data:
