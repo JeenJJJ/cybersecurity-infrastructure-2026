@@ -1,0 +1,4 @@
+# Secrets : jamais versionnés
+scripts/.env
+services/ssh/id_rsa
+*.pem

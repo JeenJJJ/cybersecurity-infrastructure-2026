@@ -1,0 +1,67 @@
+name: cyberinfra
+
+services:
+  sftp:
+    build: ../services/sftp
+    container_name: sftp
+    restart: unless-stopped
+    environment:
+      SFTPGO_DEFAULT_ADMIN_USERNAME: ${SFTPGO_ADMIN_USER:-admin}
+      SFTPGO_DEFAULT_ADMIN_PASSWORD: ${SFTPGO_ADMIN_PASSWORD:?}
+      SFTP_WEB_USER: ${SFTP_WEB_USER:-webmaster}
+      SFTP_WEB_PASSWORD: ${SFTP_WEB_PASSWORD:?}
+    volumes:
+      - web_data:/srv/sftpgo/web        # contenu du site (partagé avec Apache)
+      - sftpgo_data:/var/lib/sftpgo     # base SFTPGo + clés d'hôte
+    ports:
+      - "${SFTP_PORT:-2022}:2022"
+    networks: [services_net]
+
+  apache:
+    build: ../services/apache
+    container_name: apache
+    restart: unless-stopped
+    depends_on:
+      sftp:
+        condition: service_healthy
+    volumes:
+      - web_data:/usr/local/apache2/htdocs:ro
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    networks: [services_net]
+
+  ssh:
+    build:
+      context: ../services/ssh
+      args:
+        SSH_USER: ${SSH_USER:-admin}
+    container_name: ssh
+    restart: unless-stopped
+    ports:
+      - "${SSH_PORT:-2222}:22"
+    networks: [services_net]
+
+  snmp:
+    build: ../services/snmp
+    container_name: snmp
+    restart: unless-stopped
+    depends_on: [apache, ssh, sftp]
+    environment:
+      SNMP_USER: ${SNMP_USER:-monitor}
+      SNMP_AUTH_PASS: ${SNMP_AUTH_PASS:?}
+      SNMP_PRIV_PASS: ${SNMP_PRIV_PASS:?}
+      MONITOR_INTERVAL: ${MONITOR_INTERVAL:-30}
+    volumes:
+      - snmp_logs:/var/log/snmp
+    ports:
+      - "${SNMP_PORT:-10161}:161/udp"
+    networks: [services_net]
+
+networks:
+  services_net:
+    driver: bridge
+
+volumes:
+  web_data:
+  sftpgo_data:
+  snmp_logs:
