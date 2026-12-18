@@ -77,6 +77,16 @@ Pour tout arrêter :
 | `./scripts/stop.sh --purge` | Supprime aussi les volumes : site, comptes SFTPGo, logs, historique Grafana/Prometheus/Loki (confirmation demandée, `-y` pour l'éviter) |
 | `./scripts/stop.sh --images` | Supprime aussi les images construites localement (`cyberinfra-*`) |
 
+Pour valider l'état du PoC (tests PASS/FAIL + identifiants d'accès) :
+
+| Commande | Effet |
+|---|---|
+| `./scripts/validate.sh` | Lance 20 tests réels (services UP, durcissement SSH/SNMP, détection Suricata, observabilité) et affiche les identifiants de chaque service. Code de sortie 0 si tout passe, 1 sinon |
+| `./scripts/validate.sh --no-secrets` | Masque les mots de passe |
+| `./scripts/validate.sh --creds-only` | Affiche seulement les accès, sans lancer les tests |
+
+Les tests sont regroupés par thème : **REP** (reproductibilité), **SRV** (disponibilité), **SEC** (durcissement), **DET** (détection Suricata), **OBS** (observabilité). Ils correspondent aux exigences de l'analyse de risque.
+
 ## Accès
 
 | Service | Commande / URL |
@@ -100,6 +110,30 @@ Les mots de passe sont dans `scripts/.env`. Les ports se changent dans ce même 
 - **Supervision** : Prometheus, Loki, Alloy et snmp-exporter ne publient aucun port sur l'hôte ; seul Grafana est accessible (inscription et accès anonyme désactivés). Les secrets SNMP de snmp-exporter viennent de `scripts/.env`.
 - **Secrets** : générés aléatoirement dans `scripts/.env` ; `.env` et `id_rsa` sont exclus par `.gitignore`.
 
+## Scénarios de vulnérabilité
+
+Le dossier [`scenarios/`](scenarios/) contient, pour chaque serveur, trois scripts :
+`add.sh` (introduit une faille), `exploit.sh` (la démontre avec une preuve) et
+`restore.sh` (rétablit l'état durci). Cela matérialise la boucle de remédiation
+**TEST → ÉCART → PREUVE → CORRECTION → RETEST → NON-RÉGRESSION**.
+
+| Scénario | Serveur | Faille | Détection |
+|---|---|---|---|
+| SSH-01 | ssh | mot de passe faible activé | alerte Suricata `1000002` |
+| SNMP-01 | snmp | communauté v2c `public` | alerte Suricata `1000030` |
+| HTTP-01 | apache | listing + `.env` exposé | alerte Suricata `1000025` |
+| SFTP-01 | sftp | compte faible, racine `/` | connexion SFTP (`1000010`) |
+
+```bash
+./scenarios/ssh-weak-password/add.sh       # introduire
+./scenarios/ssh-weak-password/exploit.sh   # exploiter + preuve
+./scenarios/ssh-weak-password/restore.sh   # corriger
+./scripts/validate.sh                      # non-régression (20/20)
+```
+
+> Ces scripts dégradent volontairement la sécurité : réservés au LAB isolé du projet.
+> Détails et impact de chaque scénario dans [`scenarios/README.md`](scenarios/README.md).
+
 ## Arborescence
 
 ```
@@ -114,7 +148,13 @@ cybersecurity-infrastructure-2026/
 ├── scripts/
 │   ├── docker-compose.yml  # orchestration de tous les conteneurs
 │   ├── start.sh            # script de lancement
-│   └── stop.sh             # script d'arrêt (--purge, --images)
+│   ├── stop.sh             # script d'arrêt (--purge, --images)
+│   └── validate.sh         # tests PASS/FAIL + identifiants d'accès
+├── scenarios/              # vulnérabilités : add / exploit / restore (1 dossier par serveur)
+│   ├── ssh-weak-password/
+│   ├── snmp-public-community/
+│   ├── http-exposure/
+│   └── sftp-overprivileged-user/
 ├── docs/
 │   ├── architecture/
 │   ├── risk-analysis/

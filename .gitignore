@@ -2,3 +2,6 @@
 scripts/.env
 services/ssh/id_rsa
 *.pem
+
+# macOS
+.DS_Store
